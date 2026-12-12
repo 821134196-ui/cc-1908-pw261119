@@ -1,0 +1,21 @@
+# Synthesizability / latch check for the half-duplex UART.
+#   1. core (no tri-state at all): must map with no $dlatch/$latch/$sr.
+#   2. pad wrapper top (the only inout): must elaborate cleanly with the core.
+read_verilog rtl/half_duplex_uart.v
+hierarchy -top half_duplex_uart
+proc
+opt
+check -assert
+select -assert-none t:$dlatch t:$latch t:$sr
+stat
+synth -top half_duplex_uart
+stat
+
+design -reset
+read_verilog rtl/half_duplex_uart.v rtl/half_duplex_uart_pad.v
+hierarchy -top half_duplex_uart_pad
+proc
+opt
+check -assert
+select -assert-none t:$dlatch t:$latch t:$sr
+stat
